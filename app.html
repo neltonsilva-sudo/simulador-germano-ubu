@@ -3676,6 +3676,9 @@ var BUILD_ID='20261031123453';(function(){if(!/github\.io$/.test(location.hostna
  function start(){overlay('<p style="margin:0">Verificando acesso…</p>');
   var ov=function(){var o=document.getElementById('gateOv');if(o)o.remove();if(window.__gateDone)window.__gateDone();};
   /* sem chave na URL: mostra a senha na hora e só confere em segundo plano se a proteção está ligada (isso também 'acorda' o servidor enquanto a senha é digitada) */
+  /* quem chega pela Central de Treinamentos entra direto, no modo aberto (o link direto continua pedindo a senha) */
+  var fromCentral=false;try{fromCentral=document.referrer.indexOf(location.origin+'/central-treinamentos/')===0||sessionStorage.getItem('hm.central')==='1';if(fromCentral)sessionStorage.setItem('hm.central','1');}catch(x){}
+  if(fromCentral&&!as&&!k&&!area){window.__ACC.role='open';ov();return;}
   if(!as&&!k&&!area){showLogin('');call('acessoConfig',[],function(c){if(c&&!c.protegido&&window.__ACC.role==='pending'){window.__ACC.role='open';ov();}},function(){});return;}
   var go=function(c){
    if(!c||!c.protegido){if(window.__ACC.role==='pending')window.__ACC.role='open';ov();return;}
