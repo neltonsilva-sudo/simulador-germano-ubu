@@ -21,6 +21,11 @@ export async function gate() {
   const P = new URLSearchParams(location.search), t = P.get('t') || TOKEN_RETRY || '';
   try { history.replaceState(null, '', location.pathname); } catch (e) { /* sem histórico */ }
   const pa = await parentAuth(); if (pa && pa.ok) { setToken(pa.t || t); ov.remove(); return true; }
+  // aberto pelo simulador numa aba nova (número 3): a sessão do simulador que abriu esta aba autoriza o gêmeo
+  // (inclui quem entrou no simulador pela Central de Treinamentos, sem senha; a aba guarda essa autorização)
+  let op = null; try { const f = window.opener && window.opener.__s3auth; if (typeof f === 'function') op = f(); } catch (e) { /* outro site */ }
+  let central = false; try { central = sessionStorage.getItem('hm.central') === '1'; } catch (e) { /* sem armazenamento */ }
+  if ((op && op.ok) || central) { if (op && op.ok && !op.t) { try { sessionStorage.setItem('hm.central', '1'); } catch (e) { /* */ } } setToken((op && op.t) || t); ov.remove(); return true; }
   try {
     const c = await call('acessoChecar', [t]);
     if (c.ok) { setToken(t); ov.remove(); return true; }

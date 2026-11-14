@@ -5,7 +5,7 @@ import { B, LV, CAMS } from './layout.js?v=20261031121735';
 import { createRenderer, buildLighting, createComposer } from './render.js?v=20261031121735';
 import { buildSetor3, sim, stepSim } from './lib.js?v=20261031121735';
 import { buildUI } from './ui.js?v=20261031121735';
-import { gate } from './gate.js?v=20261031121735';
+import { gate } from './gate.js?v=20261114181323';
 import { buildContext } from './context.js?v=20261031121735';
 import { buildAmbience } from './ambience.js?v=20261031121735';
 const REAL0 = new URLSearchParams(location.search).get('real') === '1';   // lido antes do gate, que limpa o endereço
