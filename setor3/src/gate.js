@@ -1,4 +1,4 @@
-import { call, setToken } from './api.js?v=20261031121735';
+import { call, setToken } from './api.js?v=20261115121545';
 // Acesso: o gêmeo abre só pelo simulador, que passa a chave da sessão (?t=). A chave é conferida no servidor
 // (Apps Script) e retirada do endereço. Sem proteção configurada no servidor, abre direto.
 let TOKEN_RETRY = '';
@@ -34,6 +34,6 @@ export async function gate() {
     ov.querySelector('#gRetry').onclick = () => { ov.remove(); TOKEN_RETRY = t; gate(); };
     return false;
   }
-  msg('<h2 style="color:#ffd24a;margin:0 0 8px;font-size:19px">Acesso restrito</h2><p>O gêmeo digital do setor 3 abre pelo simulador, na área 3 (Peneiramento e britagem), depois de entrar com a senha ou com autorização pelo QR Code.</p>');
+  msg('<h2 style="color:#ffd24a;margin:0 0 8px;font-size:19px">Acesso restrito</h2><p>O setor 3 em 3D abre pelo simulador, na área 3 (Peneiramento e britagem), depois de entrar com a senha ou com autorização pelo QR Code.</p>');
   return false;
 }

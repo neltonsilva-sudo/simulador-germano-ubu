@@ -1,13 +1,13 @@
 // Orquestrador: cena, câmera (órbita / caminhar por nível), vistas das fotos, etiquetas dos equipamentos e painel de informação.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { B, LV, CAMS } from './layout.js?v=20261031121735';
-import { createRenderer, buildLighting, createComposer } from './render.js?v=20261031121735';
-import { buildSetor3, sim, stepSim } from './lib.js?v=20261031121735';
-import { buildUI } from './ui.js?v=20261031121735';
-import { gate } from './gate.js?v=20261114181323';
-import { buildContext } from './context.js?v=20261031121735';
-import { buildAmbience } from './ambience.js?v=20261031121735';
+import { B, LV, CAMS } from './layout.js?v=20261115121545';
+import { createRenderer, buildLighting, createComposer } from './render.js?v=20261115121545';
+import { buildSetor3, sim, stepSim } from './lib.js?v=20261115121545';
+import { buildUI } from './ui.js?v=20261115121545';
+import { gate } from './gate.js?v=20261115121545';
+import { buildContext } from './context.js?v=20261115121545';
+import { buildAmbience } from './ambience.js?v=20261115121545';
 const REAL0 = new URLSearchParams(location.search).get('real') === '1';   // lido antes do gate, que limpa o endereço
 gate();
 

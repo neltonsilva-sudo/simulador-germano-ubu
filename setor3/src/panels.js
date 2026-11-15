@@ -1,5 +1,5 @@
-import { call, getToken, ready, SIM_URL } from './api.js?v=20261031121735';
-import { startMnt, finishMnt, SEQ, itemOf, perms, cmd, seq, seqAbort, syncCtl } from './sim.js?v=20261031121735';
+import { call, getToken, ready, SIM_URL } from './api.js?v=20261115121545';
+import { startMnt, finishMnt, SEQ, itemOf, perms, cmd, seq, seqAbort, syncCtl } from './sim.js?v=20261115121545';
 // Painéis do processo em cascata (acordeão): cada painel abre e fecha com um clique; o estado fica salvo.
 // Indicadores · Tendências · Controles e ajustes · Fluxos (entradas e saídas) · Equipamentos · Alarmes e eventos.
 // Sincronização com o simulador (mesma origem, BroadcastChannel 'setor3-sync'): lavra, APF, TCLD, umidade e partida
@@ -354,7 +354,7 @@ export function buildPanels(root, sim, { fm, stTxt, openInfo, logEv }) {
       $('#pB_pi').innerHTML = Object.entries(E).map(([t, e]) => `<div class="hs ${dot(e)}${document.body.dataset.eqsel === t ? ' sel' : ''}" data-i="${t}"><i></i><div>${nm(t, e)}</div><span>${val(e)}${why(e)}</span></div>`).join('') +
         `<div class="hs ${K.circ > 110 ? 'warn' : ''}" data-i="@circ"><i></i><div>Carga circulante</div><span>${fm(K.circ)} %</span></div><div class="hs" data-i="@prod"><i></i><div>Produto britado (&lt; 12,5 mm → pilha → moagem)</div><span>${K.gran ? 'P80 ' + fm(K.gran.p80prod, 1) + ' mm' : '–'}${sim.p80 ? ' · moagem ' + fm(sim.p80) + ' µm' : ''}</span></div>`;
       el.querySelectorAll('#pB_pi [data-i]').forEach((d) => d.onclick = () => openInfo(d.dataset.i)); }
-    if (on('prob') || force) $('#pB_prob').innerHTML = probs.join('') || ('<div class="card">Nenhum desvio nos pontos de inspeção desta área.</div>' + (sim.sync ? '' : '<p class="hint">Sem ligação com o simulador: abra o gêmeo pelo número 3 do simulador (sala de controle, com a senha) e mantenha o simulador aberto. A ligação funciona pelo próprio navegador (site GitHub) ou pelo servidor (Apps Script), com atualização a cada ~6 s.</p>'));
+    if (on('prob') || force) $('#pB_prob').innerHTML = probs.join('') || ('<div class="card">Nenhum desvio nos pontos de inspeção desta área.</div>' + (sim.sync ? '' : '<p class="hint">Sem ligação com o simulador: abra o setor 3 pelo número 3 do simulador (sala de controle, com a senha) e mantenha o simulador aberto. A ligação funciona pelo próprio navegador (site GitHub) ou pelo servidor (Apps Script), com atualização a cada ~6 s.</p>'));
     if (on('ind') || force) $('#pB_ind').innerHTML = `<div class="s3k">
       <div><b>${fm(K.F)}</b><span>Lavra · ROM da TCLD (t/h)</span></div><div><b>${fm(K.T)}</b><span>Alimentação das peneiras (t/h)</span></div>
       <div class="${K.prod < K.F * .95 ? 'warn' : ''}"><b>${fm(K.prod)}</b><span>Produto &lt; 12,5 mm (t/h)</span></div><div class="${K.circ > 110 ? 'warn' : ''}"><b>${fm(K.circ)} %</b><span>Carga circulante</span></div>
@@ -423,7 +423,7 @@ export function buildPanels(root, sim, { fm, stTxt, openInfo, logEv }) {
       <a href="${esc(qrURL())}" target="_blank" rel="noopener" style="color:#5cc6dc">Abrir o link</a></div></div>
       <div class="row2" style="margin-top:8px"><button class="btn2" id="qrPr">Imprimir placa</button><button class="btn2 red" id="qrNew">Gerar novos QR Codes</button></div>`;
     $('#qrPr').onclick = () => { const w = window.open('', '_blank'); if (!w) return; w.document.write(`<html><head><title>QR Code · área 3</title><style>body{font-family:Arial,sans-serif;margin:0}.pl{width:9.5cm;height:12.5cm;border:2px solid #111;border-radius:10px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;margin:.4cm;text-align:center;padding:.3cm;box-sizing:border-box}.n{font-size:34px;font-weight:800;background:#0d3b4f;color:#fff;border-radius:50%;width:56px;height:56px;line-height:56px}h2{font-size:17px;margin:.25cm 0}p{font-size:11px;color:#333;margin:.2cm 0 0}svg{width:6cm;height:6cm}</style></head><body><div class="pl"><div class="n">3</div><h2>Peneiramento e britagem</h2>${qrSVG(qrURL(), 230)}<p>Escaneie com o celular para acessar e operar esta área</p></div></body></html>`); w.document.close(); setTimeout(() => { try { w.focus(); w.print(); } catch (x) { /* impressão */ } }, 500); };
-    $('#qrNew').onclick = async () => { if (!confirm('Gerar novos QR Codes? Todas as placas impressas deixam de funcionar e todos os celulares conectados perdem o acesso.')) return; try { await ready; const r = await call('acessoQrNovo', [getToken()]); QV = r && r.q; logEv('Acesso', 'Novos QR Codes gerados pelo gêmeo digital'); drawQR(); } catch (e) { alert('Não foi possível gerar: ' + e.message); } };
+    $('#qrNew').onclick = async () => { if (!confirm('Gerar novos QR Codes? Todas as placas impressas deixam de funcionar e todos os celulares conectados perdem o acesso.')) return; try { await ready; const r = await call('acessoQrNovo', [getToken()]); QV = r && r.q; logEv('Acesso', 'Novos QR Codes gerados pelo simulador 3D'); drawQR(); } catch (e) { alert('Não foi possível gerar: ' + e.message); } };
   }
   let qrDone = false;
   // ---- Registro de inspeção (mesma planilha do simulador) + análise pela Simulação
@@ -449,7 +449,7 @@ export function buildPanels(root, sim, { fm, stTxt, openInfo, logEv }) {
     <button class="btn2 ai" id="astGo" style="width:100%">Analisar o processo agora</button><div id="astOut"></div>`;
   function ctxAst() {
     const E = sim.eq, K = sim.kpi, EF = K.efic || {}, G = K.gran || {}, r1 = (v, d = 1) => (isFinite(v) ? +(+v).toFixed(d) : null);
-    return { area: 'Área 3 · Peneiramento e britagem (Usina II) · gêmeo digital', sincronizado_com_simulador: !!sim.sync,
+    return { area: 'Área 3 · Peneiramento e britagem (Usina II) · simulador 3D', sincronizado_com_simulador: !!sim.sync,
       controles: { apf_mm: sim.css, velocidade_tcld_pct: sim.tcld, alimentacao_nova_t_h: sim.feed, finos_rom_pct: r1(sim.f12 * 100, 0), umidade_rom_pct: r1(sim.moist), wi_kwh_t: sim.wi, circuito: sim.running ? 'operando' : 'parado' },
       indicadores: { lavra_t_h: r1(K.F, 0), alimentacao_peneiras_t_h: r1(K.T, 0), fino_direto_t_h: r1(K.fines, 0), retorno_britadores_t_h: r1(K.ret, 0), produto_t_h: r1(K.prod, 0), carga_circulante_pct: r1(K.circ, 0), potencia_kW: r1(K.kw, 0), energia_especifica_kwh_t: r1(K.spec, 2), alimentacao_limitada: !!K.limited, umidade_alerta: K.umid && K.umid.st },
       eficiencia: { peneiramento_taggart_pct: r1(EF.tag), oee_pct: r1((EF.oee || 0) * 100, 0), disponibilidade_pct: r1((EF.disp || 0) * 100, 0), desempenho_pct: r1((EF.desemp || 0) * 100, 0),
@@ -479,7 +479,7 @@ export function buildPanels(root, sim, { fm, stTxt, openInfo, logEv }) {
         ${recs.length ? '<h6 style="margin:8px 0 4px;color:#ffd24a">Ajustes e soluções propostos</h6>' : ''}${recs.map((c, i) => { const ok = (ASTK[c.chave] || sim.eq[c.chave]) && isFinite(c.valor_sugerido);
           const what = ASTK[c.chave] ? `${ASTK[c.chave][0]}: ${fm(sim[c.chave], 1)} → <b>${fm(+c.valor_sugerido, 1)} ${ASTK[c.chave][1]}</b>` : sim.eq[c.chave] ? `${esc(c.chave)}: <b>${+c.valor_sugerido ? 'ligar' : 'desligar'}</b>` : '';
           return `<div class="card"><b>${esc(c.titulo)}</b>${what ? `<br>${what}` : ''}<small>${esc(c.efeito_esperado || '')}${c.risco ? ' · Risco: ' + esc(c.risco) : ''}</small>${ok ? `<button class="btn2" data-ast="${i}" style="margin-top:5px;padding:3px 10px">Aplicar</button>` : ''}</div>`; }).join('')}
-        <p class="hint">Gerado pela Simulação a partir dos dados do gêmeo${sim.sync ? ' sincronizado com o simulador' : ''}. Revise antes de aplicar; a decisão final é do operador.</p>`;
+        <p class="hint">Gerado pela Simulação a partir dos dados do simulador 3D${sim.sync ? ' sincronizado com o simulador' : ''}. Revise antes de aplicar; a decisão final é do operador.</p>`;
       out.querySelectorAll('[data-ast]').forEach((b) => b.onclick = () => { if (astApply(recs[+b.dataset.ast])) { b.textContent = 'Aplicado ✓'; b.disabled = true; } });
       logEv('Assistente', 'Diagnóstico do processo: ' + String(r.resumo || '').slice(0, 80));
     } catch (e) { out.innerHTML = `<p class="hint" style="color:#ff8a7a">Não foi possível analisar: ${esc(e.message)}</p>`; }

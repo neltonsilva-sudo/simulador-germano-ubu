@@ -1,8 +1,8 @@
 // TREINAMENTO NO GÊMEO (primeira pessoa): cenários de segurança com os comandos reais do setor 3 (botoeiras, LOTO, cordão, tampa do Barmac,
 // sala de controle) e ronda de inspeção com anomalias plantadas no 3D. O resultado vai para o histórico do simulador e para o painel da turma.
 import * as THREE from 'three';
-import { sim, itemOf, SEQ, finishMnt, syncCtl, cmd } from './sim.js?v=20261031121735';
-import { call } from './api.js?v=20261031121735';
+import { sim, itemOf, SEQ, finishMnt, syncCtl, cmd } from './sim.js?v=20261115121545';
+import { call } from './api.js?v=20261115121545';
 
 const CSS = `
 .s3tr{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;width:min(460px,94vw);max-height:48vh;overflow:auto;background:rgba(12,20,28,.93);border:1px solid rgba(255,178,61,.5);border-radius:12px;padding:10px 12px;color:#fff;font:12.5px system-ui;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -75,7 +75,7 @@ export function buildTraining({ root, scene, camera, setCam, setWalk, eqs, logEv
     PTS.forEach((p, i) => { const el = document.createElement('div'); el.className = 's3mk'; el.textContent = i + 1; el.title = p.n; el.onclick = () => { R.cur = i; render(true); }; document.body.appendChild(el); marks.push({ el, v: new THREE.Vector3(...p.p) }); }); }
   function open() { if (R) { card.hidden = false; return; }
     let d = document.querySelector('.s3trd'); if (d) d.remove(); d = document.createElement('div'); d.className = 's3trd'; const u = user();
-    d.innerHTML = `<div class="bx"><h3>🎓 Treinamento no gêmeo · segurança e operação</h3><small>${u ? `Treinando: <b>${u.nome}</b>${u.turma ? ' · ' + u.turma : ''} (identificação do simulador)` : 'Identifique-se no Treinamento do simulador para o resultado ir ao painel da turma.'}</small>
+    d.innerHTML = `<div class="bx"><h3>🎓 Treinamento no simulador 3D · segurança e operação</h3><small>${u ? `Treinando: <b>${u.nome}</b>${u.turma ? ' · ' + u.turma : ''} (identificação do simulador)` : 'Identifique-se no Treinamento do simulador para o resultado ir ao painel da turma.'}</small>
       <div class="c">${Object.entries(SCN).map(([k, s]) => `<div><span><b>${s.nome}</b><br><small>${s.desc}</small><br><small>${s.obj.length} etapas · até ${s.min} min</small></span><button class="pri" data-k="${k}">Iniciar</button></div>`).join('')}</div>
       <div class="row" style="justify-content:flex-end;display:flex"><button data-x>Fechar</button></div></div>`;
     document.body.appendChild(d); d.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { d.remove(); start(b.dataset.k); } if (e.target === d || e.target.closest('[data-x]')) d.remove(); }; }
@@ -83,7 +83,7 @@ export function buildTraining({ root, scene, camera, setCam, setWalk, eqs, logEv
     R = { k, s, t0: performance.now(), rt0: sim.rt || 0, eqs, st: s.obj.map(() => ({ done: false, at: null, late: false, pts: 0, ans: null })), cur: 0, log0: sim.log.length ? sim.log[0] : null };
     try { s.setup && s.setup(); } catch (e) { /* ignore */ }
     if (s.ronda) { plantRonda(); try { setWalk(true, 0); } catch (e) { /* ignore */ } } else if (s.go) { const [tag, cam] = s.go(); setCam(cam); setTimeout(() => eqs.open(tag), 900); }
-    logEv('Treinamento', `Início (gêmeo): ${s.nome}`); card.hidden = false; render(true); }
+    logEv('Treinamento', `Início (simulador 3D): ${s.nome}`); card.hidden = false; render(true); }
   function tick() { if (!R || R.s.ronda) return; const done = R.st.filter((q) => q.done).length;
     R.s.obj.forEach((o, i) => { const q = R.st[i]; if (q.done) return; let v = false; try { v = !!o.ok(R); } catch (e) { /* */ } if (!v) return;
       q.done = true; q.at = (performance.now() - R.t0) / 1000; q.late = R.st.slice(0, i).some((p) => !p.done); q.pts = q.late ? Math.round(o.pts / 2) : o.pts; logEv('Treinamento', `✓ ${o.t}${q.late ? ' (fora de ordem)' : ''}`); });
@@ -103,15 +103,15 @@ export function buildTraining({ root, scene, camera, setCam, setWalk, eqs, logEv
   function end() { if (!R) return; const r = R; R = null; const el = (performance.now() - r.t0) / 1000, s = r.s, unsafe = (sim.denied || []).filter((x) => /lid|guard|align/.test(x.a)).length;
     const nota = Math.max(0, Math.round(r.st.reduce((a, q) => a + q.pts, 0) - Math.min(20, unsafe * 5))), cls = nota >= 85 ? 'Excelente' : nota >= 70 ? 'Bom' : nota >= 50 ? 'Regular' : 'Precisa treinar mais', u = user() || {};
     card.hidden = true; for (const m of marks) m.el.remove(); marks = [];
-    try { const H = JSON.parse(localStorage.getItem('trHist') || '[]'); H.unshift({ d: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), n: 'Gêmeo · ' + s.nome, p: nota, nome: u.nome, lvl: 'Gêmeo' }); localStorage.setItem('trHist', JSON.stringify(H.slice(0, 30))); } catch (e) { /* */ }
-    logEv('Treinamento', `Fim (gêmeo): ${s.nome} · nota ${nota}`);
+    try { const H = JSON.parse(localStorage.getItem('trHist') || '[]'); H.unshift({ d: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), n: 'Simulador 3D · ' + s.nome, p: nota, nome: u.nome, lvl: 'Simulador 3D' }); localStorage.setItem('trHist', JSON.stringify(H.slice(0, 30))); } catch (e) { /* */ }
+    logEv('Treinamento', `Fim (simulador 3D): ${s.nome} · nota ${nota}`);
     const d = document.createElement('div'); d.className = 's3trd';
     d.innerHTML = `<div class="bx"><h3>Resultado · ${s.nome}</h3><small>${u.nome ? '👤 ' + u.nome + ' · ' : ''}tempo ${mmss(el)}${unsafe ? ` · ${unsafe} tentativa(s) insegura(s) bloqueada(s) pelo intertravamento (−${Math.min(20, unsafe * 5)} pts)` : ''}</small>
       <div class="n ${nota >= 70 ? 'ok' : nota >= 50 ? 'w' : 'c'}">${nota} <small style="font-size:14px">de 100 · ${cls}</small></div>
       <table>${s.obj.map((o, i) => { const q = r.st[i]; return `<tr><td>${s.ronda ? (q.ans === PTS[i].a ? '✓' : '✗') : q.done ? (q.late ? '◐' : '✓') : '✗'} ${o.t}${s.ronda ? `<br><small>${q.ans == null ? 'não inspecionado' : 'você: ' + TIPOS[q.ans]} · correto: ${TIPOS[PTS[i].a]}</small>` : !q.done ? `<br><small>${o.d || ''}</small>` : q.late ? '<br><small>feito fora de ordem: metade dos pontos</small>' : ''}</td><td style="text-align:right">${q.done ? mmss(q.at) : '–'}</td><td style="text-align:right"><b>${Math.round(q.pts)}</b>/${o.pts}</td></tr>`; }).join('')}</table>
       <p class="hint" data-st>Enviando para o painel da turma…</p><div class="row" style="display:flex;justify-content:flex-end;gap:8px"><button class="pri" data-rs>↺ Restaurar o setor ao normal</button><button data-x>Fechar</button></div></div>`;
     document.body.appendChild(d); d.onclick = (e) => { if (e.target.closest('[data-rs]')) { restore(); clearPlant(); const b = e.target.closest('[data-rs]'); b.disabled = true; b.textContent = '✓ Setor restaurado'; } if (e.target === d || e.target.closest('[data-x]')) d.remove(); };
-    call('inspRegistrar', [{ etapa: 0, area: 'treinamento', tipo: 'Treinamento', severidade: cls, local: 'Gêmeo · ' + s.nome, descricao: `Nota ${nota} | Nível Gêmeo | Pré -/5 → Pós -/5 | Dicas 0 | Turma ${u.turma || '-'} | Matrícula ${u.mat || '-'} | Erros: ${r.st.map((q, i) => q.done && q.pts >= s.obj[i].pts ? null : s.obj[i].t.slice(0, 50)).filter(Boolean).join('; ') || 'nenhum'}`, operador: u.nome || '', tempo: new Date().toLocaleString('pt-BR') }])
+    call('inspRegistrar', [{ etapa: 0, area: 'treinamento', tipo: 'Treinamento', severidade: cls, local: 'Simulador 3D · ' + s.nome, descricao: `Nota ${nota} | Nível Simulador 3D | Pré -/5 → Pós -/5 | Dicas 0 | Turma ${u.turma || '-'} | Matrícula ${u.mat || '-'} | Erros: ${r.st.map((q, i) => q.done && q.pts >= s.obj[i].pts ? null : s.obj[i].t.slice(0, 50)).filter(Boolean).join('; ') || 'nenhum'}`, operador: u.nome || '', tempo: new Date().toLocaleString('pt-BR') }])
       .then(() => { const e = d.querySelector('[data-st]'); if (e) e.textContent = '✓ Resultado enviado para o painel da turma.'; }).catch(() => { const e = d.querySelector('[data-st]'); if (e) e.textContent = 'Sem conexão: resultado salvo no histórico deste navegador.'; }); }
   const v = new THREE.Vector3(); let k = 0;
   try { const q = new URLSearchParams(location.search).get('tr'); if (q && SCN[q]) setTimeout(() => start(q), 2500); } catch (e) { /* */ }

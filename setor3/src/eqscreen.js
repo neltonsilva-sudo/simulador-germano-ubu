@@ -1,5 +1,5 @@
-import { call } from './api.js?v=20261031121735';
-import { MNT, startMnt, finishMnt, perms, cmd, itemOf } from './sim.js?v=20261031121735';
+import { call } from './api.js?v=20261115121545';
+import { MNT, startMnt, finishMnt, perms, cmd, itemOf } from './sim.js?v=20261115121545';
 // Tela do equipamento: abre ao clicar no equipamento no 3D (ou na etiqueta/tabela). Funcionamento, produção, tendência,
 // manutenção e especificação técnica, com valores ao vivo do modelo de processo. Alimentadores 03AL abrem a tela da peneira.
 
@@ -160,7 +160,7 @@ export function buildEqScreen(root, sim, { fm, stTxt, logEv }) {
     const maior = Object.entries(hp).sort((a, b) => b[1] - a[1])[0] || ['desgaste', 0];
     const acao = { desgaste: e.k === 'pn' ? 'programar troca dos painéis do deck' : e.k === 'vsi' ? 'programar troca das pontas do rotor' : 'programar troca do manto e do côncavo', vibracao: 'inspecionar mancais, fixações e balanceamento; análise de vibração', temperatura: 'verificar lubrificação, nível e resfriamento do óleo', sobrecarga: 'redistribuir a carga do grupo e conferir a alimentação' }[maior[0]];
     const rsl = !isFinite(e.rsl) ? 'indeterminada (sem carga)' : e.rsl > 48 ? `≈ ${fm(e.rsl / 24)} dias` : `≈ ${fm(e.rsl)} h`;
-    const r = { etapa: 3, area: 'crush', tipo: 'OS simulada', severidade: sev, local: t, operador: 'Gêmeo digital (setor 3)', tempo: new Date().toLocaleString('pt-BR'),
+    const r = { etapa: 3, area: 'crush', tipo: 'OS simulada', severidade: sev, local: t, operador: 'Simulador 3D (setor 3)', tempo: new Date().toLocaleString('pt-BR'),
       descricao: `Ordem de serviço simulada · ${t}: saúde do ativo ${H == null ? '–' : H}/100 (desgaste ${fm(e.w)} %, vibração ${fm(e.vib, 1)} mm/s, temperatura ${fm(e.oil)} °C, carga ${fm(e.load * 100)} %). Vida útil restante ${rsl}. Ação sugerida: ${acao}.` };
     OSST[t] = { busy: true, msg: 'Registrando a OS na planilha…' }; render();
     try { const res = await call('inspRegistrar', [r]); logEv('Manutenção', `OS simulada gerada para ${t} (${sev})`);
